@@ -1,0 +1,47 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+service-account*.json
+credentials.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Logs and generated security data
+*.log
+security/logs/
+security/monitoring/alerts.log
+
+# Terraform generated files
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfplan
+crash.log
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Backups
+*.backup
+*.bak
+*.lab19-backup
+
+# Local temporary files
+*.tmp
+
+# Development backup files
+*.lab*-backup
+*.pre-mfa-integration
