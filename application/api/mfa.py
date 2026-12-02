@@ -31,6 +31,7 @@ def create_challenge(user_id: str, purpose: str) -> str:
             "user_id": user_id,
             "purpose": purpose,
             "code_hash": code_hash,
+            "demo_code": code,
             "expires_at": time.monotonic() + CHALLENGE_LIFETIME,
             "attempts": 0
         }
@@ -92,3 +93,10 @@ def verify_challenge(
         # A successful challenge can only be used once.
         _challenges.pop(challenge_id, None)
         return True
+
+
+def get_demo_code(challenge_id: str) -> str | None:
+    """Return the one-time code for this explicitly simulated academic demo."""
+    with _challenge_lock:
+        challenge = _challenges.get(challenge_id)
+        return challenge.get("demo_code") if challenge else None
