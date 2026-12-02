@@ -9,8 +9,10 @@ from fastapi import (
     FastAPI,
     Depends,
     HTTPException,
-    Header
+    Header,
 )
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from application.api.models import TransferRequest
@@ -21,14 +23,16 @@ from application.api.security import (
 )
 from application.api.mfa import (
     create_challenge,
-    verify_challenge
+    verify_challenge,
+    get_demo_code
 )
 
 app = FastAPI(
-    title="NextGen Digital Bank API",
-    description="Local Zero Trust banking security simulation",
-    version="3.0.0"
+    title="NextGen Digital Bank — Zero Trust Demo",
+    description="Interactive academic Zero Trust banking simulation",
+    version="3.1.0"
 )
+app.mount("/static", StaticFiles(directory="application/static"), name="static")
 DEMO_ACCESS_KEY = os.getenv("DEMO_ACCESS_KEY", "")
 
 def check_demo_access(key):
@@ -103,10 +107,7 @@ def consume_step_up(
 
 @app.get("/")
 def home():
-    return {
-        "message": "NextGen Digital Bank API is running",
-        "version": "3.0.0"
-    }
+    return FileResponse("application/static/index.html")
 
 
 # --------------------------------------------------
@@ -134,13 +135,14 @@ def start_login(
     return {
         "message": "Login verification required",
         "challenge_id": challenge_id,
-        "instructions": "Check the local API terminal for the demonstration code"
+        "demo_code": get_demo_code(challenge_id),
+        "instructions": "Enter the one-time code shown here. This is a simulated academic MFA flow."
     }
 
 
-@app.post("/auth/login")
-def start_login(
-    request: LoginRequest,
+@app.post("/auth/verify")
+def verify_login(
+    request: LoginVerificationRequest,
     x_demo_access_key: str | None = Header(default=None, alias="X-Demo-Access-Key")
 ):
     check_demo_access(x_demo_access_key)
@@ -201,7 +203,8 @@ def start_step_up(
         "message": "Additional verification required",
         "purpose": purpose,
         "challenge_id": challenge_id,
-        "instructions": "Check the local API terminal for the demonstration code"
+        "demo_code": get_demo_code(challenge_id),
+        "instructions": "Enter the one-time code shown here. This is a simulated academic MFA flow."
     }
 
 
